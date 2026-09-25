@@ -1,0 +1,23 @@
+/* Run after philips_analysis.sas in the same SAS session. */
+%macro refine;
+%do r=1 %to 3;
+data init; set pe_4_3; v=Estimate; if &r>1 then v=v+0.05*sin(_n_*13+&r*7); run;
+proc sql noprint; select cats(Parameter,'=',put(v,best32.)) into :rp separated by ' ' from init; quit;
+ods exclude all;
+ods output ConvergenceStatus=rcs ParameterEstimates=rpe;
+proc nlmixed data=panel tech=quanew maxiter=1000 gconv=1e-12;
+parms &rp;
+%likelihood(4);
+model response~general(ll);
+predict ll out=rpl;
+run;
+ods exclude none;
+proc sql; create table check&r as select &r as restart,sum(Pred) as loglik format=16.8 from rpl; quit;
+title "Refinement &r";
+proc print data=rcs; run;
+proc print data=check&r;run;
+proc print data=rpe;run;
+%end;
+%mend;
+%refine;
+title;
