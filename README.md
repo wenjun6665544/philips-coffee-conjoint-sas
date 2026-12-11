@@ -1,53 +1,56 @@
 # Philips Coffee Maker Product Strategy
 
-**Academic project | SAS | Choice-based conjoint analysis | Consumer segmentation**
+**Academic Team Project | R · Excel · Choice-Based Conjoint Analysis · Consumer Segmentation**
 
-How can consumer preferences inform the design of a new coffee maker? This project analyzes course-provided choice data and compares product configurations using a panel latent-class multinomial logit model.
+## Project Overview
 
-This is an academic case study, not employment, consulting work or an implemented launch for Philips.
+How can consumer preferences inform the design of a new Philips coffee maker? This project used choice-based conjoint analysis to identify consumer segments, evaluate product features, and compare the predicted market share of alternative designs.
 
-## Data and approach
+## Data and Approach
 
-- 185 respondents, each completing eight three-alternative choice tasks: 1,480 choice observations.
-- Five attributes: brand, capacity, price, filter and grinder.
-- Custom SAS PROC NLMIXED likelihood, with class membership fixed across each respondent's tasks.
-- Compared 1–4 classes with 12 starts each (48 fits); selected four classes by BIC.
-- Evaluated 35 new product configurations under addition and replacement strategies (70 scenarios).
+- 185 respondents each completed eight choice tasks with three alternatives, yielding 1,480 choices and 4,440 rows in long format.
+- The study tested five attributes: brand, carafe capacity, price, water filter, and built-in grinder.
+- In R, I compared mixture multinomial logit models with one to four consumer segments using the `flexmix` package.
+- The team used the selected model's coefficients and segment weights to simulate product scenarios in Excel. Each replacement scenario kept the four competing products fixed.
 
-## Findings
+## Model Selection
 
-| Classes | Best log likelihood | BIC |
-|---|---:|---:|
-| 1 | -1298.71 | 2639.17 |
-| 2 | -1110.63 | 2310.00 |
-| 3 | -1073.63 | 2282.98 |
-| 4 | -1043.82 | **2270.35** |
+| Consumer segments | BIC |
+|---:|---:|
+| 1 | 2,664.599 |
+| **2** | **2,364.029** |
+| 3 | 2,365.623 |
+| 4 | 2,374.488 |
 
-The largest segment (58.87%) places most importance on capacity. Other segments emphasize brand, or price and filter features. A 10-cup model with a filter and grinder at $59 maximizes simulated Philips choice share among the candidate additions. A $79 version merits consideration when cost and margin data become available.
+The two-segment model had the lowest BIC. The three-segment model was close, with a BIC 1.594 points higher. We used the two-segment model for the remaining analysis.
 
-All initial fits returned convergence status 0. Three additional precision checks, including two local starting-value perturbations, reproduced the selected log likelihood within approximately 1e-8. This supports local numerical stability, not proof of a global optimum.
+## Consumer Segments
 
-**These are simulated stated-choice results, not actual sales gains.** Profitability, uncertainty intervals and out-of-sample predictive performance were not evaluated. Predictions assume the case's competitive assortment and no outside/no-purchase option.
+| Segment | Estimated share | Main preferences |
+|---|---:|---|
+| Price-Sensitive | 71.3% | Capacity and price mattered most. This group preferred larger carafes to 5-cup models and valued both the water filter and grinder. |
+| Premium Seekers | 28.7% | Brand and the built-in grinder mattered most. The model showed weaker evidence of price sensitivity within the tested range. |
 
-## Files
+Neither segment showed a statistically significant preference for a 15-cup carafe over a 10-cup carafe.
 
-- [Full analysis](philips_analysis.sas): data preparation, model comparison, segmentation and scenario simulation.
-- [Numerical validation](philips_validation.sas): precision checks for the selected fit.
-- [Results and limitations](Results_Summary.md): detailed interpretation.
-- `*_display.csv`: rounded tables extracted from actual SAS output. Percentage fields retain their displayed percent signs.
+## Market Share Simulation
 
-## Reproduction
+| Philips product configuration | Predicted Philips share |
+|---|---:|
+| Existing 10-cup model at $79, without filter or grinder | 32.8% |
+| 10 cups at $79, with filter only | 54.6% |
+| 10 cups at $79, with grinder only | 55.5% |
+| **10 cups at $79, with filter and grinder** | **74.6%** |
+| 15 cups at $79, with filter and grinder | 75.8% |
 
-Requires SAS 9.4 with SAS/STAT or a suitable SAS Studio environment.
+## Product Recommendation
 
-1. Obtain the authorized course dataset `coffeemakers.csv` separately; raw respondent data and instructor materials are not included here.
-2. Upload the data and SAS scripts to your SAS server folder.
-3. Edit `%let root=...;` in `philips_analysis.sas` to that folder's absolute server path.
-4. Run `philips_analysis.sas`, then run `philips_validation.sas` in the same session. Validation references the four-class, third-start solution selected in the recorded run; if a different run selects another start, adjust that reference.
-5. Review the SAS log and convergence output. The main analysis writes HTML and CSV reports to the configured folder.
+Our team recommended replacing the existing Philips model with a **$79, 10-cup coffee maker with a water filter and built-in grinder**. The simulation projected a **41.8 percentage-point increase** in Philips' share, from 32.8% to 74.6%.
 
-The dataset has respondent and choice-set identifiers, a chosen-alternative index, and eight effect-coded attribute columns for each of three alternatives. The exact schema is specified in the analysis script. Without access to the source data, this repository supports code and results review but cannot be fully rerun.
+The 15-cup version added 1.2 percentage points of predicted share. We recommended 10 cups because the model showed no statistically significant preference for 15 cups in either segment. The 10-cup design's potential production cost advantage would need to be validated.
 
-## Attribution
+The share estimates reflect simulated choices among the products in the case, with no competitive response assumed.
 
-The assignment describes the course data as originating from a commercial conjoint study for Philips. Original provenance has not been independently verified. AI assisted data checks, SAS implementation, troubleshooting and interpretation. Findings and assumptions should be reviewed before reuse.
+## Earlier SAS Analysis
+
+The repository also contains an earlier SAS implementation of this case. See the [SAS results summary](Results_Summary.md) for that version's model comparison and findings.
